@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Informe de Auditoría Técnica — Sistema Gestión de Biblioteca</title>
+<style>
+  body {
+    font-family: Calibri, Arial, sans-serif;
+    font-size: 11pt;
+    margin: 2.5cm 2.5cm 2.5cm 3cm;
+    color: #000000;
+    line-height: 1.4;
+  }
+  h1 {
+    font-size: 15pt;
+    font-weight: bold;
+    text-align: center;
+    border-bottom: 2px solid #1F3864;
+    padding-bottom: 8px;
+    color: #1F3864;
+  }
+  h2 {
+    font-size: 12pt;
+    font-weight: bold;
+    margin-top: 24px;
+    margin-bottom: 6px;
+    background-color: #1F3864;
+    color: #FFFFFF;
+    padding: 5px 10px;
+    page-break-before: auto;
+  }
+  h3 {
+    font-size: 11pt;
+    font-weight: bold;
+    margin-top: 18px;
+    margin-bottom: 4px;
+    background-color: #2E75B6;
+    color: #FFFFFF;
+    padding: 4px 10px;
+  }
+  h4 {
+    font-size: 11pt;
+    font-weight: bold;
+    margin-top: 12px;
+    margin-bottom: 4px;
+    color: #1F3864;
+    border-left: 4px solid #2E75B6;
+    padding-left: 8px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 6px;
+    margin-bottom: 10px;
+    font-size: 10.5pt;
+  }
+  table.info td {
+    border: 1px solid #ADB9CA;
+    padding: 5px 10px;
+    vertical-align: top;
+  }
+  table.info td:first-child {
+    width: 38%;
+    font-weight: bold;
+    background-color: #DEEAF1;
+    color: #1F3864;
+  }
+  table.io td {
+    border: 1px solid #ADB9CA;
+    padding: 5px 10px;
+    vertical-align: top;
+    font-size: 10pt;
+  }
+  table.io td:first-child {
+    width: 32%;
+    font-weight: bold;
+    background-color: #E2EFD9;
+    color: #375623;
+  }
+  table.resumen th {
+    background-color: #1F3864;
+    color: #FFFFFF;
+    padding: 5px 8px;
+    border: 1px solid #ADB9CA;
+    font-size: 10pt;
+  }
+  table.resumen td {
+    border: 1px solid #ADB9CA;
+    padding: 4px 8px;
+    font-size: 10pt;
+    vertical-align: top;
+  }
+  table.score td {
+    border: 1px solid #ADB9CA;
+    padding: 5px 8px;
+    font-size: 10.5pt;
+    vertical-align: top;
+  }
+  table.score td:first-child {
+    font-weight: bold;
+    background-color: #DEEAF1;
+    width: 70%;
+  }
+  pre {
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 8.5pt;
+    background-color: #1E1E1E;
+    color: #D4D4D4;
+    padding: 10px 14px;
+    border: 1px solid #555555;
+    border-left: 4px solid #569CD6;
+    margin: 8px 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .captura {
+    border: 2px dashed #2E75B6;
+    background-color: #EBF3FB;
+    color: #1F3864;
+    font-style: italic;
+    text-align: center;
+    padding: 30px 20px;
+    margin: 10px 0 14px 0;
+    min-height: 100px;
+    font-size: 10pt;
+  }
+  .captura-sm {
+    min-height: 60px;
+    padding: 20px;
+  }
+  .sev-critica { color: #C00000; font-weight: bold; font-size: 10.5pt; }
+  .sev-alta    { color: #E26B0A; font-weight: bold; font-size: 10.5pt; }
+  .sev-media   { color: #BF9000; font-weight: bold; font-size: 10.5pt; }
+  .sev-baja    { color: #375623; font-weight: bold; font-size: 10.5pt; }
+  .ok    { color: #375623; font-weight: bold; }
+  .fail  { color: #C00000; font-weight: bold; }
+  .nota  { font-style: italic; font-size: 9.5pt; color: #595959; margin: 4px 0; }
+  .pasos { margin: 6px 0 6px 16px; padding: 0; }
+  .pasos li { margin-bottom: 3px; font-size: 10.5pt; }
+  p { margin: 6px 0; font-size: 10.5pt; }
+  .page-break { page-break-after: always; }
+  .header-meta table { border: 1px solid #ADB9CA; width: 60%; margin: 10px auto; }
+  .header-meta td { padding: 4px 10px; border: 1px solid #ADB9CA; font-size: 10pt; }
+  .header-meta td:first-child { font-weight: bold; background-color: #DEEAF1; width: 40%; }
+  .divider { border: none; border-top: 1px solid #ADB9CA; margin: 16px 0; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!--                        PORTADA                               -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+
+<h1>INFORME DE AUDITORÍA TÉCNICA<br>Sistema de Gestión de Biblioteca (Java MVC + SQLite)</h1>
+
+<div class="header-meta">
+<table>
+  <tr><td>Proyecto</td><td>Sistema de Gestión de Biblioteca</td></tr>
+  <tr><td>Tecnología</td><td>Java + MVC + SQLite (JDBC)</td></tr>
+  <tr><td>Tipo de análisis</td><td>QA / Security / Architecture Review</td></tr>
+  <tr><td>Referencia PDF</td><td>GrupoD_Biblioteca.pdf (RF-01, RF-02, RF-03, RF-04)</td></tr>
+  <tr><td>Total bugs documentados</td><td>12 hallazgos (4 CRÍTICOS · 5 ALTOS · 3 MEDIOS)</td></tr>
+</table>
+</div>
+
+<hr class="divider">
+
+<h4>Leyenda de severidades</h4>
+<table class="info" style="width:50%">
+  <tr><td><span class="sev-critica">CRÍTICA</span></td><td>Corrupción de datos, crash, pérdida de integridad</td></tr>
+  <tr><td><span class="sev-alta">ALTA</span></td><td>Violación directa de RF, fallos funcionales graves</td></tr>
+  <tr><td><span class="sev-media">MEDIA</span></td><td>Validaciones incompletas, deuda técnica, MVC roto</td></tr>
+  <tr><td><span class="sev-baja">BAJA</span></td><td>Estilo, refactors menores, mejoras no críticas</td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!--              SECCIÓN 1 — FALLOS DE SEVERIDAD CRÍTICA         -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+
+<h2>1. Fallos de Severidad CRÍTICA</h2>
+
+<!-- ─────────────────────────────────────────────── BUG-01 ────── -->
+<h3>BUG-01 — Fuga masiva de recursos JDBC en mostrarUsuarios()</h3>
+
+<table class="info">
+  <tr><td>Severidad</td><td><span class="sev-critica">CRÍTICA</span></td></tr>
+  <tr><td>Requerimiento afectado</td><td>RF-02 — Precondición: el sistema debe estar operativo y estable para gestionar préstamos</td></tr>
+  <tr><td>Reproducible sin SQL manual</td><td>SÍ — desde el menú de la aplicación, opción 3 (Prestar libro)</td></tr>
+  <tr><td>Test de auditoría</td><td>No aplica test automatizado — se verifica por inspección de código y ejecución prolongada</td></tr>
+</table>
+
+<h4>Descripción</h4>
+<p>El método <code>mostrarUsuarios()</code> en <code>BibliotecaView.java</code> (líneas 169–181) abre una <code>Connection</code>, un <code>Statement</code> y un <code>ResultSet</code> sin usar try-with-resources. Los tres recursos <strong>nunca se cierran</strong> en ninguna ruta de ejecución (normal ni excepcional). Este método es invocado automáticamente cada vez que el usuario elige "Prestar libro" (opción 3). Con cada invocación se acumula una conexión abierta a SQLite hasta que la JVM agota sus file descriptors o SQLite lanza <code>SQLITE_BUSY</code>.</p>
+
+<h4>Pasos para reproducir</h4>
+<ol class="pasos">
+  <li>Compilar y ejecutar: <code>java -cp .:sqlite-jdbc.jar true_proyect.Main</code></li>
+  <li>Seleccionar opción 3 (Prestar libro) → se llama <code>mostrarUsuarios()</code> internamente.</li>
+  <li>Presionar 0 (Salir) y volver a entrar al menú.</li>
+  <li>Repetir "Prestar libro" entre 50 y 200 veces (o usar un script automatizado).</li>
+  <li>Observar que la aplicación comienza a lanzar errores de <code>database is locked</code> o <code>Too many open files</code>.</li>
+</ol>
+
+<table class="io">
+  <tr><td>Entrada / Acción</td><td>Seleccionar opción 3 (Prestar libro) repetidamente ~100 veces</td></tr>
+  <tr><td>Salida obtenida</td><td>Acumulación silenciosa de conexiones abiertas. Eventualmente: <code>SQLiteException: database is locked</code> o crash JVM por file descriptors agotados</td></tr>
+  <tr><td>Salida esperada</td><td>Cada llamada cierra sus recursos al terminar. Conexiones abiertas = 0 al volver al menú</td></tr>
+</table>
+
+<h4>Evidencia visual</h4>
+<div class="captura">
+  [ CAPTURA: Pantalla del sistema mostrando error "database is locked" o "Too many open files"
+    después de múltiples invocaciones a la opción 3. Incluir también la captura de consola
+    mostrando el stack trace si está disponible. ]
+</div>
+
+<h4>Código fuente del rival (extracto)</h4>
+<pre>
+// BibliotecaView.java — líneas 169–181
+private void mostrarUsuarios() {
+    try {
+        var conn = ConexionSQLite.conectar();   // ← NUNCA SE CIERRA
+        var stmt = conn.createStatement();      // ← NUNCA SE CIERRA
+        var rs = stmt.executeQuery("SELECT * FROM usuarios"); // ← NUNCA SE CIERRA
+        while (rs.next()) {
+            System.out.println("ID: " + rs.getInt("id") + " | Nombre: " + rs.getString("nombre"));
+        }
+    } catch (Exception e) {
+        System.out.println("Error mostrando usuarios");
+    }
+    // El bloque catch tampoco cierra los recursos
+}
+
+// CORRECCIÓN: usar try-with-resources
+private void mostrarUsuarios() {
+    try (var conn  = ConexionSQLite.conectar();
+         var stmt  = conn.createStatement();
+         var rs    = stmt.executeQuery("SELECT * FROM usuarios WHERE activo = 1")) {
+        while (rs.next())
+            System.out.println("ID: " + rs.getInt("id") + " | Nombre: " + rs.getString("nombre"));
+    } catch (Exception e) {
+        System.out.println("Error mostrando usuarios");
+    }
+}
+</pre>
+
+<h4>Impacto</h4>
+<p>En producción, el sistema se vuelve inutilizable después de un número moderado de operaciones de préstamo. Cada sesión de uso degrada el estado de la aplicación de forma irreversible sin reinicio. El bug también puede provocar corrupción de la base de datos si SQLite detecta una conexión abierta durante un flush de WAL.</p>
+
+<table class="score">
+  <tr><td>Puntaje potencial</td><td><strong>+5</strong> (bug real) <strong>+2</strong> (documentado y reproducible) = <strong>+7 pts</strong></td></tr>
+</table>
+
+<hr class="divider">
+
+<!-- ─────────────────────────────────────────────── BUG-02 ────── -->
+<h3>BUG-02 — Race Condition TOCTOU: stock puede volverse negativo con préstamos concurrentes</h3>
+
+<table class="info">
+  <tr><td>Severidad</td><td><span class="sev-critica">CRÍTICA</span></td></tr>
+  <tr><td>Requerimiento afectado</td><td>RF-02 — Situación Anormal: "Intento de préstamo duplicado simultáneo (concurrencia)" · Criterio: "El sistema debe impedir el préstamo si no hay stock disponible"</td></tr>
+  <tr><td>Reproducible sin SQL manual</td><td>SÍ — mediante dos hilos concurrentes en Java</td></tr>
+  <tr><td>Test de auditoría</td><td><code>testBug02RaceConditionStockNegativo()</code> en BibliotecaAuditTest.java</td></tr>
+</table>
+
+<h4>Descripción</h4>
+<p>El método <code>prestarLibro()</code> en <code>BibliotecaController.java</code> implementa un patrón check-then-act en dos statements SQL separados. Primero realiza un SELECT para leer disponibles, cierra ese statement, y luego hace un INSERT + UPDATE en statements separados. Con SQLite en modo WAL, dos hilos pueden leer simultáneamente <code>disponibles = 1</code>, ambos pasar el check, ambos insertar préstamos y ambos decrementar el stock, resultando en <code>disponibles = -1</code>.</p>
+
+<h4>Pasos para reproducir</h4>
+<ol class="pasos">
+  <li>Registrar un libro con <strong>1 solo ejemplar</strong> (disponibles = 1).</li>
+  <li>Ejecutar simultáneamente dos hilos Java que llamen a <code>controller.prestarLibro(1, idLibro, ...)</code> y <code>controller.prestarLibro(2, idLibro, ...)</code>.</li>
+  <li>Verificar el valor de <code>disponibles</code> en la BD después de ambos hilos.</li>
+  <li>Resultado: <code>disponibles = -1</code> y 2 préstamos activos para 1 ejemplar.</li>
+</ol>
+
+<table class="io">
+  <tr><td>Entrada</td><td>Libro con disponibles=1; dos hilos lanzados simultáneamente con CountDownLatch</td></tr>
+  <tr><td>Salida obtenida</td><td><code>disponibles = -1</code>, 2 registros en tabla prestamos con estado='Activo' para el mismo libro</td></tr>
+  <tr><td>Salida esperada</td><td>Solo 1 préstamo exitoso, <code>disponibles = 0</code>, el segundo hilo recibe "No hay stock disponible"</td></tr>
+</table>
+
+<h4>Evidencia visual</h4>
+<div class="captura">
+  [ CAPTURA 1: Resultado del test testBug02RaceConditionStockNegativo() mostrando FAILURE con mensaje
+    "disponibles = -1 (NEGATIVO). Race condition: 2 hilos pasaron el check con stock=1" ]
+</div>
+<div class="captura captura-sm">
+  [ CAPTURA 2: Contenido de la tabla prestamos en BD mostrando 2 registros Activos para el mismo id_libro ]
+</div>
+
+<h4>Código fuente del rival (extracto)</h4>
+<pre>
+// BibliotecaController.java — líneas 63–96
+try (Connection conn = ConexionSQLite.conectar()) {
+    conn.setAutoCommit(false);
+
+    // HILO A y HILO B leen disponibles=1 al mismo tiempo (WAL no bloquea lectores)
+    try (PreparedStatement pstmtStock = conn.prepareStatement(sqlStock)) {
+        pstmtStock.setInt(1, idLibro);
+        ResultSet rs = pstmtStock.executeQuery();      // ← Lectura: disponibles=1
+        int disponibles = rs.getInt("disponibles");
+        if (disponibles &lt;= 0) { return "No hay stock"; }  // Ambos hilos pasan este check
+    }
+    // El ResultSet del check YA ESTÁ CERRADO — no hay lock sobre la fila
+
+    // Ambos hilos insertan y decrementan: disponibles = 1-1-1 = -1
+    try (PreparedStatement pstmtInsert = ...) { pstmtInsert.executeUpdate(); }
+    try (PreparedStatement pstmtUpdate = ...) { pstmtUpdate.executeUpdate(); } // disponibles-1
+
+    conn.commit();
+}
+// CORRECCIÓN: UPDATE atómico con guard en la misma sentencia SQL
+String sqlUpdate = "UPDATE libros SET disponibles = disponibles - 1 WHERE id = ? AND disponibles > 0";
+int filasAfectadas = pstmtUpdate.executeUpdate();
+if (filasAfectadas == 0) { conn.rollback(); return "No hay stock disponible"; }
+</pre>
+
+<h4>Impacto</h4>
+<p>En un entorno con múltiples operadores o acceso concurrente, el inventario real queda desincronizado de la base de datos. Los libros se prestan más veces de las existentes. El campo <code>disponibles</code> queda negativo, corrompiendo la lógica de disponibilidad de todo el sistema.</p>
+
+<table class="score">
+  <tr><td>Puntaje potencial</td><td><strong>+5</strong> (bug real) <strong>+2</strong> (documentado y reproducible) = <strong>+7 pts</strong></td></tr>
+</table>
+
+<hr class="divider">
+
+<!-- ─────────────────────────────────────────────── BUG-03 ────── -->
+<h3>BUG-03 — Sin rollback explícito en transacciones (prestarLibro y devolverLibro)</h3>
+
+<table class="info">
+  <tr><td>Severidad</td><td><span class="sev-critica">CRÍTICA</span></td></tr>
+  <tr><td>Requerimiento afectado</td><td>RF-02 y RF-03 — Situación Anormal: "Error en base de datos / fallo del sistema" no debe dejar datos inconsistentes</td></tr>
+  <tr><td>Reproducible sin SQL manual</td><td>SÍ — simulando un fallo de BD mid-transaction</td></tr>
+  <tr><td>Test de auditoría</td><td><code>testBug04SinRollbackExplicito()</code> en BibliotecaAuditTest.java</td></tr>
+</table>
+
+<h4>Descripción</h4>
+<p>Ambos métodos transaccionales (<code>prestarLibro()</code> y <code>devolverLibro()</code>) usan <code>conn.setAutoCommit(false)</code> pero el bloque <code>catch (SQLException e)</code> no llama a <code>conn.rollback()</code>. Si una excepción ocurre después del INSERT de préstamo pero antes del UPDATE de stock, el registro de préstamo existe en BD sin que el stock haya sido decrementado. El rollback implícito al cerrar la conexión depende del comportamiento no garantizado del driver JDBC.</p>
+
+<h4>Pasos para reproducir</h4>
+<ol class="pasos">
+  <li>Introducir un fallo simulado (ej: cortar la conexión de red o llenar el disco) después del INSERT en prestamos pero antes del UPDATE en libros.</li>
+  <li>Verificar que la tabla <code>prestamos</code> tiene un registro nuevo con estado='Activo'.</li>
+  <li>Verificar que <code>disponibles</code> en <code>libros</code> NO fue decrementado.</li>
+  <li>Resultado: préstamo registrado sin reducción de stock — inconsistencia de datos.</li>
+</ol>
+
+<table class="io">
+  <tr><td>Entrada</td><td>Préstamo en curso con fallo de BD entre INSERT y UPDATE</td></tr>
+  <tr><td>Salida obtenida</td><td>Registro en <code>prestamos</code> con estado='Activo' y <code>disponibles</code> sin decrementar</td></tr>
+  <tr><td>Salida esperada</td><td>Rollback completo: ningún registro en <code>prestamos</code>, <code>disponibles</code> sin cambios</td></tr>
+</table>
+
+<h4>Evidencia visual</h4>
+<div class="captura">
+  [ CAPTURA: Contenido de tabla prestamos mostrando registro huérfano y tabla libros mostrando
+    disponibles sin decrementar después de un fallo mid-transaction ]
+</div>
+
+<h4>Código fuente del rival (extracto)</h4>
+<pre>
+// BibliotecaController.java — líneas 63–96 (prestarLibro)
+try (Connection conn = ConexionSQLite.conectar()) {
+    conn.setAutoCommit(false);
+    // ... INSERT en prestamos (ejecutado) ...
+    // ... UPDATE de stock (FALLA aquí por error BD) ...
+    conn.commit();
+    return "Préstamo registrado correctamente";
+} catch (SQLException e) {
+    // ← SIN conn.rollback() — el rollback depende del driver al cerrar la conexión
+    return "Error BD: " + e.getMessage();
+}
+
+// CORRECCIÓN:
+} catch (SQLException e) {
+    try { conn.rollback(); } catch (SQLException ex) { /* log */ }
+    return "Error BD: " + e.getMessage();
+}
+</pre>
+
+<h4>Impacto</h4>
+<p>En producción con fallos de hardware o disco, la BD puede quedar con préstamos activos sin reducción de stock o viceversa. La inconsistencia es silenciosa y difícil de detectar sin auditoría manual.</p>
+
+<table class="score">
+  <tr><td>Puntaje potencial</td><td><strong>+5</strong> (bug real) <strong>+2</strong> (documentado) = <strong>+7 pts</strong></td></tr>
+</table>
+
+<hr class="divider">
+
+<!-- ─────────────────────────────────────────────── BUG-04 ────── -->
+<h3>BUG-04 — Foreign Keys de SQLite deshabilitadas: integridad referencial sin efecto</h3>
+
+<table class="info">
+  <tr><td>Severidad</td><td><span class="sev-critica">CRÍTICA</span></td></tr>
+  <tr><td>Requerimiento afectado</td><td>RF-02 — La tabla prestamos declara FK hacia usuarios e libros, pero estas no se aplican en tiempo de ejecución</td></tr>
+  <tr><td>Reproducible sin SQL manual</td><td>SÍ — verificando el valor de PRAGMA en cualquier conexión obtenida por la aplicación</td></tr>
+  <tr><td>Test de auditoría</td><td><code>testBug03ForeignKeysDeshabilitadas()</code> y <code>testBug03bPragmaForeignKeysEsOff()</code> en BibliotecaAuditTest.java</td></tr>
+</table>
+
+<h4>Descripción</h4>
+<p>SQLite no habilita las Foreign Keys por defecto. Se requiere ejecutar <code>PRAGMA foreign_keys = ON</code> en cada conexión para activarlas. <code>ConexionSQLite.conectar()</code> nunca ejecuta este PRAGMA. Las FK declaradas en el esquema de <code>prestamos</code> son decorativas: se puede insertar un préstamo referenciando <code>id_usuario</code> o <code>id_libro</code> que no existen, sin que SQLite lance ningún error.</p>
+
+<h4>Pasos para reproducir</h4>
+<ol class="pasos">
+  <li>Abrir una conexión con <code>ConexionSQLite.conectar()</code>.</li>
+  <li>Ejecutar: <code>PRAGMA foreign_keys</code> → retorna <strong>0</strong> (deshabilitadas).</li>
+  <li>Intentar insertar directamente en <code>prestamos</code> con <code>id_usuario=99999</code> y <code>id_libro=99999</code> (no existen).</li>
+  <li>Observar que la inserción tiene éxito sin error de FK violation.</li>
+</ol>
+
+<table class="io">
+  <tr><td>Entrada</td><td><code>INSERT INTO prestamos VALUES (NULL, 99999, 99999, '2026-01-01', '2026-01-10', NULL, 'Activo')</code></td></tr>
+  <tr><td>Salida obtenida</td><td>INSERT exitoso. Registro huérfano en BD. <code>PRAGMA foreign_keys = 0</code></td></tr>
+  <tr><td>Salida esperada</td><td>Error: <code>FOREIGN KEY constraint failed</code>. <code>PRAGMA foreign_keys = 1</code></td></tr>
+</table>
+
+<h4>Evidencia visual</h4>
+<div class="captura">
+  [ CAPTURA 1: Resultado del test testBug03bPragmaForeignKeysEsOff() mostrando FAILURE:
+    "PRAGMA foreign_keys = 0 (DESHABILITADAS)" ]
+</div>
+<div class="captura captura-sm">
+  [ CAPTURA 2: Resultado del test testBug03ForeignKeysDeshabilitadas() mostrando FAILURE:
+    "Insercion con FK violada fue ACEPTADA" ]
+</div>
+
+<h4>Código fuente del rival (extracto)</h4>
+<pre>
+// ConexionSQLite.java — líneas 12–18
+public static Connection conectar() {
+    try {
+        return DriverManager.getConnection(URL);  // ← Sin PRAGMA foreign_keys = ON
+    } catch (SQLException e) {
+        System.out.println("❌ Error al conectar con SQLite: " + e.getMessage());
+        return null;
+    }
+}
+
+// ConexionSQLite.java — líneas 53–57 (esquema declarado pero sin efecto)
+FOREIGN KEY(id_usuario) REFERENCES usuarios(id),   // ← Decorativo: nunca se valida
+FOREIGN KEY(id_libro)   REFERENCES libros(id)       // ← Decorativo: nunca se valida
+
+// CORRECCIÓN:
+public static Connection conectar() {
+    try {
+        Connection conn = DriverManager.getConnection(URL);
+        try (Statement s = conn.createStatement()) {
+            s.execute("PRAGMA foreign_keys = ON");
+        }
+        return conn;
+    } catch (SQLException e) { ... }
+}
+</pre>
+
+<h4>Impacto</h4>
+<p>La integridad referencial de toda la base de datos es ficticia. Cualquier bug, test mal diseñado o manipulación directa puede insertar préstamos con usuarios o libros inexistentes, sin detección automática. Esto produce datos huérfanos que contaminan la BD silenciosamente.</p>
+
+<table class="score">
+  <tr><td>Puntaje potencial</td><td><strong>+5</strong> (bug real) <strong>+2</strong> (documentado y reproducible) = <strong>+7 pts</strong></td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!--              SECCIÓN 2 — FALLOS DE SEVERIDAD ALTA            -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+
+<h2>2. Fallos de Severidad ALTA</h2>
+
+<!-- ─────────────────────────────────────────────── BUG-05 ────── -->
+<h3>BUG-05 — ISBN duplicado permitido (viola RF-01)</h3>
+
+<table class="info">
+  <tr><td>Severidad</td><td><span class="sev-alta">ALTA</span></td></tr>
+  <tr><td>Requerimiento afectado</td><td>RF-01 — Criterio de Aceptación: "El sistema NO permite registrar libros con ISBN duplicado". Precondición: "No debe haber duplicados del ISBN"</td></tr>
+  <tr><td>Reproducible sin SQL manual</td><td>SÍ — desde el menú de la app, opción 1</td></tr>
+  <tr><td>Test de auditoría</td><td><code>testBug01IsbnDuplicadoRechazado()</code> y <code>testBug01bEsquemaSinUniqueIsbn()</code> en BibliotecaAuditTest.java</td></tr>
+</table>
+
+<h4>Descripción</h4>
+<p>El método <code>registrarLibro()</code> acepta múltiples libros con el mismo ISBN sin advertencia ni rechazo. El esquema de BD tampoco tiene constraint <code>UNIQUE</code> en la columna <code>isbn</code>. Viola directamente un Criterio de Aceptación declarado en RF-01.</p>
+
+<h4>Pasos para reproducir</h4>
+<ol class="pasos">
+  <li>Compilar y ejecutar el sistema: <code>java -cp .:sqlite-jdbc.jar true_proyect.Main</code></li>
+  <li>Elegir opción 1 (Registrar libro).</li>
+  <li>Registrar: Título='Programación en Java', ISBN='978-0-13-468599-1', Ejemplares=5.</li>
+  <li>Verificar mensaje "Libro registrado correctamente".</li>
+  <li>Volver al menú, elegir opción 1 nuevamente.</li>
+  <li>Registrar: Título='Otro Libro Distinto', ISBN='978-0-13-468599-1' (MISMO ISBN), Ejemplares=3.</li>
+  <li>Elegir opción 2 (Consultar disponibilidad) y observar dos libros con el mismo ISBN.</li>
+</ol>
+
+<table class="io">
+  <tr><td>Entrada / Comando</td><td>Dos registros con mismo ISBN '978-0-13-468599-1'</td></tr>
+  <tr><td>Salida obtenida</td><td>Ambos registros aceptados. La BD contiene 2 filas distintas con isbn idéntico</td></tr>
+  <tr><td>Salida esperada</td><td>El segundo registro debe rechazarse: "Error: ISBN ya existe en el catálogo"</td></tr>
+</table>
+
+<h4>Evidencia visual</h4>
+<div class="captura">
+  [ CAPTURA: Pantalla de la app mostrando opción 2 con dos libros de títulos distintos
+    pero con el mismo ISBN '978-0-13-468599-1' listados en el catálogo ]
+</div>
+<div class="captura captura-sm">
+  [ CAPTURA: Resultado del test testBug01IsbnDuplicadoRechazado() mostrando FAILURE:
+    "El segundo libro con ISBN duplicado fue ACEPTADO cuando debería ser RECHAZADO" ]
+</div>
+
+<h4>Código fuente del rival (extracto)</h4>
+<pre>
+// BibliotecaController.java — líneas 17–39
+public boolean registrarLibro(String titulo, String autores, String isbn, ...) {
+    if (titulo.isEmpty() || ... || ejemplares.isEmpty()) return false;
+    try {
+        int anioPub     = Integer.parseInt(anio);
+        int numEjemp    = Integer.parseInt(ejemplares);
+        if (anioPub &lt;= 0 || numEjemp &lt;= 0) return false;
+        Libro libro = new Libro(titulo, autores, isbn, editorial, ...);
+        model.agregarLibro(libro);   // ← NO valida ISBN duplicado antes de insertar
+        return true;
+    } catch (NumberFormatException e) { return false; }
+}
+
+// ConexionSQLite.java — línea 28 (esquema de BD)
+isbn TEXT,           // ← SIN constraint UNIQUE — la BD tampoco rechaza duplicados
+
+// CORRECCIÓN — Controller:
+if (model.isbnExiste(isbn)) return false; // retornar mensaje diferenciado
+
+// CORRECCIÓN — esquema:
+isbn TEXT UNIQUE NOT NULL,
+</pre>
+
+<h4>Impacto</h4>
+<p>Viola directamente un Criterio de Aceptación explícito del RF-01. En producción provoca catálogos duplicados, confusión en préstamos y stock mal contabilizado. El ISBN es la clave de negocio del sistema de biblioteca y debe ser único.</p>
+
+<table class="score">
+  <tr><td>Puntaje potencial</td><td><strong>-5</strong> (funcionalidad prometida no implementada) <strong>+5</strong> (bug real) <strong>+2</strong> (documentado) = <strong>+2 pts</strong></td></tr>
+</table>
+
+<hr class="divider">
+
+<!-- ─────────────────────────────────────────────── BUG-06 ────── -->
+<h3>BUG-06 — RF-04 completamente no implementado: sin búsqueda por criterios</h3>
+
+<table class="info">
+  <tr><td>Severidad</td><td><span class="sev-alta">ALTA</span></td></tr>
+  <tr><td>Requerimiento afectado</td><td>RF-04 — Criterio de Aceptación: "El sistema debe permitir búsquedas usando uno o múltiples criterios" (ISBN, Título, Autor, Categoría)</td></tr>
+  <tr><td>Reproducible sin SQL manual</td><td>SÍ — opción 2 del menú no ofrece ningún filtro</td></tr>
+  <tr><td>Test de auditoría</td><td><code>testBug09BusquedaPorIsbnNoImplementada()</code> y <code>testBug09bBusquedaPorTituloNoImplementada()</code> en BibliotecaAuditTest.java</td></tr>
+</table>
+
+<h4>Descripción</h4>
+<p>RF-04 requiere que el sistema permita buscar libros por ISBN, Título, Autor y Categoría, con soporte para múltiples criterios simultáneos. La implementación actual de "Consultar disponibilidad" (opción 2) únicamente ejecuta <code>SELECT * FROM libros</code> sin ningún filtro, listando siempre todos los libros del catálogo completo. No existe ningún método de búsqueda por criterios en ninguna capa del sistema.</p>
+
+<h4>Pasos para reproducir</h4>
+<ol class="pasos">
+  <li>Ejecutar el sistema y registrar 5 libros de distintas categorías.</li>
+  <li>Elegir opción 2 (Consultar disponibilidad).</li>
+  <li>Observar que el sistema lista todos los libros sin pedir ningún criterio de búsqueda.</li>
+  <li>No existe forma de buscar por ISBN, título, autor o categoría.</li>
+</ol>
+
+<table class="io">
+  <tr><td>Entrada</td><td>Opción 2 del menú → sin solicitud de criterio de búsqueda</td></tr>
+  <tr><td>Salida obtenida</td><td>Lista completa de TODOS los libros, sin filtrar. Sin campo de búsqueda</td></tr>
+  <tr><td>Salida esperada</td><td>Solicitar criterio (ISBN / Título / Autor / Categoría), aplicar filtro, mostrar resultados con estado Disponible/No disponible</td></tr>
+</table>
+
+<h4>Evidencia visual</h4>
+<div class="captura">
+  [ CAPTURA: Pantalla mostrando que al seleccionar opción 2, el sistema lista todos los libros
+    directamente sin solicitar ningún criterio de búsqueda ]
+</div>
+<div class="captura captura-sm">
+  [ CAPTURA: Resultado de los tests testBug09BusquedaPorIsbnNoImplementada() y testBug09b
+    mostrando FAILURE: "BibliotecaModel no tiene método buscarPorIsbn(String)" ]
+</div>
+
+<h4>Código fuente del rival (extracto)</h4>
+<pre>
+// BibliotecaController.java — líneas 41–51
+public void mostrarLibros() {
+    var lista = model.listarLibros();  // ← SELECT * FROM libros — sin filtro alguno
+    if (lista.isEmpty()) {
+        System.out.println("No hay libros registrados.");
+        return;
+    }
+    for (Libro libro : lista) {
+        System.out.println(libro);  // ← El Controller imprime directo (también MVC violation)
+    }
+}
+
+// BibliotecaView.java — línea 41
+case 2 -> controller.mostrarLibros();  // ← Sin pedir criterio al usuario
+
+// BibliotecaModel.java — métodos de búsqueda INEXISTENTES:
+// buscarPorIsbn(String isbn)      → NO EXISTE
+// buscarPorTitulo(String titulo)  → NO EXISTE
+// buscarPorAutor(String autor)    → NO EXISTE
+// buscarPorCategoria(String cat)  → NO EXISTE
+</pre>
+
+<h4>Impacto</h4>
+<p>RF-04 es funcionalmente cero. Con un catálogo de cientos de libros, la "consulta de disponibilidad" es inútil sin búsqueda. Es una funcionalidad declarada en el PDF como requerimiento explícito con criterios de aceptación medibles y que no existe en ninguna parte del código.</p>
+
+<table class="score">
+  <tr><td>Puntaje potencial</td><td><strong>-5</strong> (funcionalidad no implementada) <strong>+5</strong> (bug real) = <strong>0 pts</strong></td></tr>
+</table>
+
+<hr class="divider">
+
+<!-- ─────────────────────────────────────────────── BUG-07 ────── -->
+<h3>BUG-07 — Sin validación de fechas: formato inválido y lógica incorrecta aceptados</h3>
+
+<table class="info">
+  <tr><td>Severidad</td><td><span class="sev-alta">ALTA</span></td></tr>
+  <tr><td>Requerimiento afectado</td><td>RF-02 — Situación Anormal: "Fecha de devolución inválida" debe ser manejada. RF-03 — la fecha real de devolución debe registrarse correctamente</td></tr>
+  <tr><td>Reproducible sin SQL manual</td><td>SÍ — desde el menú, ingresando texto libre en campos de fecha</td></tr>
+  <tr><td>Test de auditoría</td><td><code>testBug07FechaPrestamoFormatoInvalido()</code>, <code>testBug07bFechaDevolucionAnteriorPrestamo()</code>, <code>testBug07cFechaDevolucionInvalidaEnDevolver()</code></td></tr>
+</table>
+
+<h4>Descripción</h4>
+<p>Ninguno de los métodos que manejan fechas (<code>prestarLibro()</code> y <code>devolverLibro()</code>) valida formato ni lógica de las fechas recibidas. Se puede ingresar "FECHA_INVALIDA", strings vacíos, o una fecha de devolución anterior a la de préstamo. Todos estos casos se insertan directamente en la BD como strings, violando la semántica de los datos.</p>
+
+<h4>Pasos para reproducir</h4>
+<ol class="pasos">
+  <li>Registrar un libro y ejecutar opción 3 (Prestar libro).</li>
+  <li>En "Fecha préstamo (yyyy-MM-dd):" ingresar: <code>FECHA_INVALIDA</code></li>
+  <li>En "Fecha devolución estimada:" ingresar: <code>2020-01-01</code> (pasado)</li>
+  <li>Observar: el sistema acepta el préstamo y lo registra con esas fechas inválidas.</li>
+  <li>Probar también con fecha devolución='2026-01-01' siendo préstamo='2026-06-01' (devolucion antes que prestamo).</li>
+</ol>
+
+<table class="io">
+  <tr><td>Entrada</td><td>Fecha préstamo: "FECHA_INVALIDA" · Fecha devolución: "2020-01-01"</td></tr>
+  <tr><td>Salida obtenida</td><td>"Préstamo registrado correctamente" — datos inválidos en BD</td></tr>
+  <tr><td>Salida esperada</td><td>"Error: formato de fecha inválido. Use yyyy-MM-dd" / "La fecha de devolución debe ser posterior al préstamo"</td></tr>
+</table>
+
+<h4>Evidencia visual</h4>
+<div class="captura">
+  [ CAPTURA: Pantalla mostrando el flujo de préstamo con "FECHA_INVALIDA" como fecha de préstamo
+    y el mensaje "Préstamo registrado correctamente" — confirmando que se acepta ]
+</div>
+<div class="captura captura-sm">
+  [ CAPTURA: Resultado de los tests de fechas mostrando FAILURE con mensajes de confirmación de bugs ]
+</div>
+
+<h4>Código fuente del rival (extracto)</h4>
+<pre>
+// BibliotecaView.java — líneas 131–135
+System.out.print("Fecha préstamo (yyyy-MM-dd): ");
+String f1 = scanner.nextLine();             // ← Acepta cualquier string sin validar
+System.out.print("Fecha devolución estimada: ");
+String f2 = scanner.nextLine();             // ← Acepta cualquier string sin validar
+String resultado = controller.prestarLibro(idUser, idLibro, f1, f2);
+
+// BibliotecaController.java — prestarLibro() líneas 53–97
+// No hay ninguna validación de fechas antes del INSERT
+
+// CORRECCIÓN:
+private boolean esFechaValida(String fecha) {
+    try { LocalDate.parse(fecha); return true; }
+    catch (DateTimeParseException e) { return false; }
+}
+// Agregar en prestarLibro():
+if (!esFechaValida(fechaPrestamo) || !esFechaValida(fechaDevolucionEstimada)) return "Error: formato de fecha inválido";
+if (!LocalDate.parse(fechaDevolucionEstimada).isAfter(LocalDate.parse(fechaPrestamo))) return "Error: la devolución debe ser posterior al préstamo";
+</pre>
+
+<h4>Impacto</h4>
+<p>La BD acumula fechas inválidas que rompen cualquier lógica futura de control de vencimientos o reportes. Los datos de préstamos no son confiables para auditoría. El PDF explicita que este escenario debe manejarse como situación anormal.</p>
+
+<table class="score">
+  <tr><td>Puntaje potencial</td><td><strong>-5</strong> (funcionalidad no implementada) <strong>+5</strong> (bug real) <strong>+2</strong> (documentado) = <strong>+2 pts</strong></td></tr>
+</table>
+
+<hr class="divider">
+
+<!-- ─────────────────────────────────────────────── BUG-08 ────── -->
+<h3>BUG-08 — IDs inconsistentes: limpiarBD() no resetea sqlite_sequence ("libros invisibles")</h3>
+
+<table class="info">
+  <tr><td>Severidad</td><td><span class="sev-alta">ALTA</span></td></tr>
+  <tr><td>Requerimiento afectado</td><td>RF-01 · RF-02 · RF-03 — El sistema debe generar un identificador único coherente para cada entidad (implícito en todo el flujo)</td></tr>
+  <tr><td>Reproducible sin SQL manual</td><td>SÍ — ejecutando la suite de tests más de una vez</td></tr>
+  <tr><td>Test de auditoría</td><td><code>testBug08IdInconsistentePorSequence()</code> en BibliotecaAuditTest.java</td></tr>
+</table>
+
+<h4>Descripción</h4>
+<p>El test de limpieza <code>limpiarBD()</code> en <code>BibliotecaControllerTest.java</code> elimina registros de las tablas <code>prestamos</code> y <code>libros</code>, pero <strong>no resetea la tabla interna <code>sqlite_sequence</code></strong> que controla el AUTOINCREMENT. Cada ejecución de los tests incrementa el contador de IDs aunque los datos sean eliminados. Este es exactamente el problema de "libros invisibles" que el PDF documenta en la sección 6 como problema conocido, sin ofrecer solución.</p>
+
+<h4>Pasos para reproducir</h4>
+<ol class="pasos">
+  <li>Ejecutar la suite de tests original (<code>BibliotecaControllerTest</code>) por primera vez.</li>
+  <li>Volver a ejecutar la misma suite sin reiniciar la BD.</li>
+  <li>Observar que el libro registrado en el segundo run tiene ID=2 en lugar de ID=1.</li>
+  <li>Ejecutar 5 veces → el libro aparece con ID=6. El ID no corresponde con ninguna secuencia visible al usuario.</li>
+</ol>
+
+<table class="io">
+  <tr><td>Entrada</td><td>Ejecutar tests 3 veces consecutivas; en cada run se registra 1 libro nuevo</td></tr>
+  <tr><td>Salida obtenida</td><td>IDs: 1, 2, 3 ... 6, 7, 8 ... (saltos en cada run). El usuario ve ID=16 para el "primer" libro registrado (como en capturas del PDF)</td></tr>
+  <tr><td>Salida esperada</td><td>Después de limpiar la BD, el primer libro nuevo debe tener siempre ID=1</td></tr>
+</table>
+
+<h4>Evidencia visual</h4>
+<div class="captura">
+  [ CAPTURA: Capturas del PDF sección 6 mostrando "ID: 16" para el primer libro registrado
+    después de múltiples ejecuciones de tests — evidencia del propio equipo ]
+</div>
+<div class="captura captura-sm">
+  [ CAPTURA: Resultado del test testBug08IdInconsistentePorSequence() mostrando FAILURE:
+    "Primer libro tras limpiar tiene ID=2 en lugar de ID=1. sqlite_sequence no reseteado" ]
+</div>
+
+<h4>Código fuente del rival (extracto)</h4>
+<pre>
+// BibliotecaControllerTest.java — líneas 19–27
+void limpiarBD() {
+    try (var conn = ConexionSQLite.conectar();
+         var stmt = conn.createStatement()) {
+        stmt.execute("DELETE FROM prestamos");
+        stmt.execute("DELETE FROM libros");
+        // ← FALTA: DELETE FROM sqlite_sequence WHERE name IN ('libros', 'prestamos')
+    } catch (Exception e) {
+        System.out.println("Error limpiando BD");
+    }
+}
+
+// CORRECCIÓN:
+stmt.execute("DELETE FROM prestamos");
+stmt.execute("DELETE FROM libros");
+stmt.execute("DELETE FROM sqlite_sequence WHERE name IN ('libros', 'prestamos')");
+</pre>
+
+<h4>Impacto</h4>
+<p>Los tests no son deterministas. Los IDs de libros cambian entre ejecuciones, haciendo los tests de integración no reproducibles. En producción, si se usa la misma BD para pruebas y luego para datos reales, los IDs quedan desincronizados con lo que el operador observa en pantalla. El propio equipo documentó este bug en el PDF sin resolverlo.</p>
+
+<table class="score">
+  <tr><td>Puntaje potencial</td><td><strong>+5</strong> (bug real, documentado pero no corregido) <strong>+2</strong> (reproducible) = <strong>+7 pts</strong></td></tr>
+</table>
+
+<hr class="divider">
+
+<!-- ─────────────────────────────────────────────── BUG-09 ────── -->
+<h3>BUG-09 — Sin autenticación: acceso irrestricto a todas las funciones administrativas</h3>
+
+<table class="info">
+  <tr><td>Severidad</td><td><span class="sev-alta">ALTA</span></td></tr>
+  <tr><td>Requerimiento afectado</td><td>RF-01, RF-02, RF-03 — Precondición en todos: "Usuario autenticado en el sistema. El usuario debe estar registrado como un administrador válido"</td></tr>
+  <tr><td>Reproducible sin SQL manual</td><td>SÍ — ejecutar la app: acceso inmediato sin credenciales</td></tr>
+  <tr><td>Test de auditoría</td><td>No aplica test automatizado — se verifica por ejecución de la app</td></tr>
+</table>
+
+<h4>Descripción</h4>
+<p>El PDF exige en la <strong>precondición de RF-01, RF-02 y RF-03</strong>: "Usuario autenticado en el sistema". La aplicación arranca directamente en el menú sin ningún mecanismo de login, autenticación ni control de acceso. Cualquier persona con acceso a la terminal puede registrar libros, hacer préstamos o devoluciones sin restricción alguna. No existe ninguna clase <code>Login</code>, <code>Auth</code>, ni <code>Session</code> en el proyecto.</p>
+
+<h4>Pasos para reproducir</h4>
+<ol class="pasos">
+  <li>Ejecutar: <code>java -cp .:sqlite-jdbc.jar true_proyect.Main</code></li>
+  <li>Observar que el menú aparece inmediatamente sin solicitar credenciales.</li>
+  <li>Registrar un libro, hacer un préstamo, una devolución — todo sin autenticarse.</li>
+</ol>
+
+<table class="io">
+  <tr><td>Entrada</td><td>Ejecutar la aplicación</td></tr>
+  <tr><td>Salida obtenida</td><td>Menú principal directo sin solicitar usuario ni contraseña</td></tr>
+  <tr><td>Salida esperada</td><td>Pantalla de login: "Ingrese usuario: / Ingrese contraseña:" — validar contra tabla de administradores</td></tr>
+</table>
+
+<h4>Evidencia visual</h4>
+<div class="captura">
+  [ CAPTURA: Pantalla inicial de la aplicación mostrando el menú ===== BIBLIOTECA =====
+    apareciendo directamente sin ninguna solicitud de credenciales ]
+</div>
+
+<h4>Código fuente del rival (extracto)</h4>
+<pre>
+// Main.java — líneas 1–10
+public class Main {
+    public static void main(String[] args) {
+        ConexionSQLite.inicializarBD();
+        ConexionSQLite.insertarUsuariosIniciales();
+        new BibliotecaView();   // ← Abre el menú sin ningún paso de autenticación
+    }
+}
+
+// No existe en ningún archivo del proyecto:
+// - Clase Login
+// - Clase Auth / AuthService
+// - Clase Session
+// - Validación de credenciales de bibliotecario
+</pre>
+
+<h4>Impacto</h4>
+<p>Viola la precondición explícita de todos los RF críticos. El sistema no puede distinguir entre un bibliotecario autorizado y cualquier usuario del sistema operativo. En un entorno real esto implica acceso no controlado al catálogo y registro de operaciones.</p>
+
+<table class="score">
+  <tr><td>Puntaje potencial</td><td><strong>-5</strong> (funcionalidad prometida no implementada en ningún RF) = <strong>-5 pts</strong></td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!--              SECCIÓN 3 — FALLOS DE SEVERIDAD MEDIA           -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+
+<h2>3. Fallos de Severidad MEDIA</h2>
+
+<!-- ─────────────────────────────────────────────── BUG-10 ────── -->
+<h3>BUG-10 — isEmpty() en vez de isBlank(): campos con solo espacios pasan validación</h3>
+
+<table class="info">
+  <tr><td>Severidad</td><td><span class="sev-media">MEDIA</span></td></tr>
+  <tr><td>Requerimiento afectado</td><td>RF-01 — Situación Anormal: "Si faltan campos obligatorios, el sistema indicará cuáles deben completarse"</td></tr>
+  <tr><td>Reproducible sin SQL manual</td><td>SÍ — desde el menú, ingresando espacios en los campos</td></tr>
+  <tr><td>Test de auditoría</td><td><code>testBug05TituloSoloEspaciosAceptado()</code>, <code>testBug05bIsbnSoloEspaciosAceptado()</code>, <code>testBug05cAutoresSoloEspaciosAceptado()</code></td></tr>
+</table>
+
+<h4>Descripción</h4>
+<p>La validación en <code>BibliotecaController.registrarLibro()</code> usa <code>titulo.isEmpty()</code> para verificar campos obligatorios. En Java, <code>" &nbsp; ".isEmpty()</code> retorna <code>false</code> porque la cadena contiene caracteres (espacios). Por lo tanto, ingresar un espacio como título, ISBN o cualquier otro campo supera la validación y se registra un libro con datos efectivamente vacíos. La corrección requiere usar <code>isBlank()</code> (disponible desde Java 11).</p>
+
+<h4>Pasos para reproducir</h4>
+<ol class="pasos">
+  <li>Ejecutar la app y elegir opción 1 (Registrar libro).</li>
+  <li>En "Título:" ingresar un solo espacio: <kbd>[ESPACIO]</kbd></li>
+  <li>En "Autor(es):" ingresar otro espacio.</li>
+  <li>En el resto de campos, ingresar valores válidos.</li>
+  <li>Observar: "Libro registrado correctamente." — libro con título vacío en BD.</li>
+</ol>
+
+<table class="io">
+  <tr><td>Entrada</td><td>Título: " " (un espacio) · Autores: " " · ISBN: " " — resto válido</td></tr>
+  <tr><td>Salida obtenida</td><td>"Libro registrado correctamente." — libro con campos vacíos efectivos en BD</td></tr>
+  <tr><td>Salida esperada</td><td>"Error: el título es obligatorio y no puede contener solo espacios"</td></tr>
+</table>
+
+<h4>Evidencia visual</h4>
+<div class="captura">
+  [ CAPTURA: Resultado del test testBug05TituloSoloEspaciosAceptado() mostrando FAILURE:
+    "Titulo con solo espacios '   ' fue ACEPTADO. isEmpty() retorna false para strings con espacios" ]
+</div>
+
+<h4>Código fuente del rival (extracto)</h4>
+<pre>
+// BibliotecaController.java — línea 19
+if (titulo.isEmpty() || autores.isEmpty() || isbn.isEmpty() ||
+    editorial.isEmpty() || anio.isEmpty() || categoria.isEmpty() || ejemplares.isEmpty()) {
+    return false;
+}
+
+// Prueba del bug:
+"   ".isEmpty()  // retorna false — los espacios no son "vacío" para isEmpty()
+"   ".isBlank()  // retorna true  — isBlank() detecta strings de solo espacios
+
+// CORRECCIÓN:
+if (titulo.isBlank() || autores.isBlank() || isbn.isBlank() ||
+    editorial.isBlank() || anio.isBlank() || categoria.isBlank() || ejemplares.isBlank()) {
+    return false;
+}
+</pre>
+
+<h4>Impacto</h4>
+<p>El catálogo puede contener libros con título, ISBN o autor vacíos efectivamente. Esto inutiliza las búsquedas y rompe la integridad del catálogo bibliográfico. El ISBN vacío adicionalmente permite múltiples registros con ISBN=" " superando incluso un UNIQUE constraint.</p>
+
+<table class="score">
+  <tr><td>Puntaje potencial</td><td><strong>+5</strong> (bug real) <strong>+2</strong> (documentado y reproducible) = <strong>+7 pts</strong></td></tr>
+</table>
+
+<hr class="divider">
+
+<!-- ─────────────────────────────────────────────── BUG-11 ────── -->
+<h3>BUG-11 — Violación MVC: SQL ejecutado desde la Vista y Model accedido directamente</h3>
+
+<table class="info">
+  <tr><td>Severidad</td><td><span class="sev-media">MEDIA</span></td></tr>
+  <tr><td>Requerimiento afectado</td><td>PDF Sección 3 — Arquitectura MVC: "Vista: interacción con usuario. Controlador: lógica de negocio. Modelo: gestión de datos y conexión a BD"</td></tr>
+  <tr><td>Reproducible sin SQL manual</td><td>SÍ — por inspección de código y ejecución</td></tr>
+  <tr><td>Test de auditoría</td><td>No aplica test de ejecución — se verifica por análisis estático</td></tr>
+</table>
+
+<h4>Descripción</h4>
+<p>La arquitectura MVC declarada en el PDF es violada en múltiples puntos:</p>
+<ol>
+  <li><code>BibliotecaView.mostrarUsuarios()</code> (línea 173) ejecuta SQL directo: <code>"SELECT * FROM usuarios"</code> — la Vista no debe acceder a la BD.</li>
+  <li><code>BibliotecaView.prestarLibro()</code> (líneas 101, 124) llama directamente a <code>model.buscarUsuario()</code> y <code>model.buscarLibro()</code> — la Vista debe interactuar solo con el Controlador.</li>
+  <li><code>BibliotecaController.mostrarLibros()</code> (línea 49) llama <code>System.out.println(libro)</code> — el Controlador no debe manejar I/O de consola.</li>
+</ol>
+
+<h4>Evidencia visual</h4>
+<div class="captura">
+  [ CAPTURA: Fragmento de código de BibliotecaView.java mostrando las líneas 169–181
+    con SQL directo en la Vista y las llamadas directas al model en líneas 101 y 124 ]
+</div>
+
+<h4>Código fuente del rival (extracto)</h4>
+<pre>
+// BibliotecaView.java — línea 173 (SQL EN LA VISTA — VIOLACIÓN MVC)
+var rs = stmt.executeQuery("SELECT * FROM usuarios");
+
+// BibliotecaView.java — línea 101 (ACCESO DIRECTO AL MODEL — VIOLACIÓN MVC)
+if (model.buscarUsuario(idUser) == null) { continue; }
+
+// BibliotecaView.java — línea 124 (ACCESO DIRECTO AL MODEL — VIOLACIÓN MVC)
+if (model.buscarLibro(idLibro) == null) { continue; }
+
+// BibliotecaController.java — línea 49 (I/O EN EL CONTROLLER — VIOLACIÓN MVC)
+System.out.println(libro);
+
+// CORRECCIÓN: crear métodos en el Controller que devuelvan datos
+// y en el Model un método listarUsuariosActivos()
+// La Vista solo llama al Controller, el Controller al Model.
+</pre>
+
+<h4>Impacto</h4>
+<p>La arquitectura MVC queda completamente invalidada. Cambiar la base de datos requiere modificar la Vista. Es imposible testear la Vista o el Controlador de forma aislada. El acoplamiento entre capas hace el sistema no mantenible y viola el principio de responsabilidad única.</p>
+
+<table class="score">
+  <tr><td>Puntaje potencial</td><td><strong>+5</strong> (arquitectura rota documentada) <strong>+2</strong> (evidencia exacta) = <strong>+7 pts</strong></td></tr>
+</table>
+
+<hr class="divider">
+
+<!-- ─────────────────────────────────────────────── BUG-12 ────── -->
+<h3>BUG-12 — Sin sistema de build: versión de sqlite-jdbc desconocida, CVEs no verificables</h3>
+
+<table class="info">
+  <tr><td>Severidad</td><td><span class="sev-media">MEDIA</span></td></tr>
+  <tr><td>Requerimiento afectado</td><td>Sección 3 del PDF — Dependencias y tecnología: "Usar SQLite" implica gestión controlada de la dependencia</td></tr>
+  <tr><td>Reproducible sin SQL manual</td><td>SÍ — verificar ausencia de pom.xml / build.gradle en el repositorio</td></tr>
+  <tr><td>Test de auditoría</td><td>No aplica test de ejecución — se verifica por inspección del repositorio</td></tr>
+</table>
+
+<h4>Descripción</h4>
+<p>El proyecto no tiene ningún archivo de gestión de dependencias (<code>pom.xml</code>, <code>build.gradle</code>, <code>build.gradle.kts</code>). No hay archivos <code>.jar</code> incluidos con versión identificable. Esto hace imposible:</p>
+<ul>
+  <li>Verificar qué versión de <code>xerial/sqlite-jdbc</code> se usa.</li>
+  <li>Auditar CVEs conocidas para esa versión.</li>
+  <li>Reproducir el build de forma determinista en otro entorno.</li>
+  <li>Actualizar dependencias de forma controlada.</li>
+</ul>
+<p class="nota">Nota: versiones de <code>sqlite-jdbc</code> anteriores a 3.43.0 tienen comportamientos no especificados en ciertas operaciones de cierre de conexión que afectan el comportamiento del rollback implícito (relevante para BUG-03).</p>
+
+<h4>Evidencia visual</h4>
+<div class="captura captura-sm">
+  [ CAPTURA: Estructura del repositorio mostrando ausencia de pom.xml, build.gradle
+    o cualquier archivo de gestión de dependencias. Solo archivos .java y el PDF ]
+</div>
+
+<h4>Código fuente del rival (extracto)</h4>
+<pre>
+# Estructura del proyecto — archivos presentes:
+BibliotecaController.java
+BibliotecaModel.java
+BibliotecaView.java
+ConexionSQLite.java
+GrupoD_Biblioteca.pdf
+Libro.java
+Main.java
+Prestamo.java
+Usuario.java
+test/BibliotecaControllerTest.java
+
+# Archivos AUSENTES:
+pom.xml          ← Sin Maven
+build.gradle     ← Sin Gradle
+*.jar            ← Sin dependencias incluidas
+.classpath       ← Sin configuración de classpath
+</pre>
+
+<h4>Impacto</h4>
+<p>El build del proyecto no es reproducible. La versión de sqlite-jdbc es desconocida, impidiendo la auditoría de seguridad automatizada con herramientas como OWASP Dependency-Check. En un contexto académico y de producción, las dependencias deben estar versionadas y controladas.</p>
+
+<table class="score">
+  <tr><td>Puntaje potencial</td><td><strong>+5</strong> (riesgo de seguridad real) <strong>+2</strong> (documentado) = <strong>+7 pts</strong></td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!--              SECCIÓN 4 — RESUMEN EJECUTIVO Y SCORE           -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+
+<h2>4. Resumen Ejecutivo y Score Final</h2>
+
+<h3>4.1 Tabla de todos los hallazgos</h3>
+
+<table class="resumen">
+  <tr>
+    <th>ID</th><th>Título</th><th>Severidad</th><th>RF</th><th>Archivo</th><th>Línea(s)</th><th>Test</th>
+  </tr>
+  <tr>
+    <td>BUG-01</td>
+    <td>Fuga JDBC en mostrarUsuarios()</td>
+    <td><span class="sev-critica">CRÍTICA</span></td>
+    <td>RF-02</td>
+    <td>BibliotecaView.java</td>
+    <td>169–181</td>
+    <td class="fail">Sin test auto</td>
+  </tr>
+  <tr>
+    <td>BUG-02</td>
+    <td>Race Condition TOCTOU → stock negativo</td>
+    <td><span class="sev-critica">CRÍTICA</span></td>
+    <td>RF-02</td>
+    <td>BibliotecaController.java</td>
+    <td>63–96</td>
+    <td class="fail">testBug02...</td>
+  </tr>
+  <tr>
+    <td>BUG-03</td>
+    <td>Sin rollback explícito en transacciones</td>
+    <td><span class="sev-critica">CRÍTICA</span></td>
+    <td>RF-02, RF-03</td>
+    <td>BibliotecaController.java</td>
+    <td>94–96, 136–138</td>
+    <td class="fail">testBug04...</td>
+  </tr>
+  <tr>
+    <td>BUG-04</td>
+    <td>FK deshabilitadas (PRAGMA off)</td>
+    <td><span class="sev-critica">CRÍTICA</span></td>
+    <td>RF-02</td>
+    <td>ConexionSQLite.java</td>
+    <td>12–18</td>
+    <td class="fail">testBug03...</td>
+  </tr>
+  <tr>
+    <td>BUG-05</td>
+    <td>ISBN sin UNIQUE — duplicados aceptados</td>
+    <td><span class="sev-alta">ALTA</span></td>
+    <td>RF-01</td>
+    <td>ConexionSQLite.java / Controller</td>
+    <td>29 / 17–38</td>
+    <td class="fail">testBug01...</td>
+  </tr>
+  <tr>
+    <td>BUG-06</td>
+    <td>RF-04 no implementado — sin búsqueda</td>
+    <td><span class="sev-alta">ALTA</span></td>
+    <td>RF-04</td>
+    <td>BibliotecaController.java</td>
+    <td>41–51</td>
+    <td class="fail">testBug09...</td>
+  </tr>
+  <tr>
+    <td>BUG-07</td>
+    <td>Sin validación de fechas</td>
+    <td><span class="sev-alta">ALTA</span></td>
+    <td>RF-02, RF-03</td>
+    <td>BibliotecaController.java</td>
+    <td>53–139</td>
+    <td class="fail">testBug07...</td>
+  </tr>
+  <tr>
+    <td>BUG-08</td>
+    <td>IDs inconsistentes — sqlite_sequence</td>
+    <td><span class="sev-alta">ALTA</span></td>
+    <td>RF-01, RF-02</td>
+    <td>BibliotecaControllerTest.java</td>
+    <td>19–27</td>
+    <td class="fail">testBug08...</td>
+  </tr>
+  <tr>
+    <td>BUG-09</td>
+    <td>Sin autenticación</td>
+    <td><span class="sev-alta">ALTA</span></td>
+    <td>RF-01, RF-02, RF-03</td>
+    <td>Main.java</td>
+    <td>4–9</td>
+    <td class="fail">Sin test auto</td>
+  </tr>
+  <tr>
+    <td>BUG-10</td>
+    <td>isEmpty vs isBlank — espacios pasan</td>
+    <td><span class="sev-media">MEDIA</span></td>
+    <td>RF-01</td>
+    <td>BibliotecaController.java</td>
+    <td>19</td>
+    <td class="fail">testBug05...</td>
+  </tr>
+  <tr>
+    <td>BUG-11</td>
+    <td>Violación MVC — SQL en Vista</td>
+    <td><span class="sev-media">MEDIA</span></td>
+    <td>Arquitectura</td>
+    <td>BibliotecaView.java</td>
+    <td>101, 124, 173</td>
+    <td>Análisis estático</td>
+  </tr>
+  <tr>
+    <td>BUG-12</td>
+    <td>Sin build system — CVEs no verificables</td>
+    <td><span class="sev-media">MEDIA</span></td>
+    <td>Dependencias</td>
+    <td>— (ausencia de pom.xml)</td>
+    <td>—</td>
+    <td>Análisis estático</td>
+  </tr>
+</table>
+
+<h3>4.2 Funcionalidades prometidas no implementadas</h3>
+
+<table class="resumen">
+  <tr><th>RF</th><th>Funcionalidad declarada en PDF</th><th>Estado</th></tr>
+  <tr><td>RF-01</td><td>Detección y rechazo de ISBN duplicado</td><td class="fail">❌ No implementado</td></tr>
+  <tr><td>RF-01</td><td>Mensaje específico por campo faltante</td><td class="fail">❌ No implementado</td></tr>
+  <tr><td>RF-02</td><td>Validación de formato de fechas</td><td class="fail">❌ No implementado</td></tr>
+  <tr><td>RF-02</td><td>Validación: devolución posterior al préstamo</td><td class="fail">❌ No implementado</td></tr>
+  <tr><td>RF-02</td><td>Manejo de concurrencia en préstamos</td><td class="fail">❌ No implementado</td></tr>
+  <tr><td>RF-04</td><td>Búsqueda por ISBN, Título, Autor, Categoría</td><td class="fail">❌ No implementado (total)</td></tr>
+  <tr><td>RF-04</td><td>Estado "Disponible / No disponible" explícito</td><td class="fail">❌ No implementado</td></tr>
+  <tr><td>Todos</td><td>Autenticación de usuario / bibliotecario</td><td class="fail">❌ No implementado</td></tr>
+  <tr><td>RF-02</td><td>Impedir stock negativo en concurrencia</td><td class="fail">❌ No implementado</td></tr>
+</table>
+
+<h3>4.3 Cálculo de score estimado</h3>
+
+<table class="score">
+  <tr><td>Bugs reales encontrados: 12 × (+5)</td><td><strong>+60 pts</strong></td></tr>
+  <tr><td>Bugs documentados y reproducibles: 10 × (+2)</td><td><strong>+20 pts</strong></td></tr>
+  <tr><td>Funcionalidades no implementadas: 9 × (-5)</td><td><strong>-45 pts</strong></td></tr>
+  <tr><td>Módulo cumple TODOS los requerimientos declarados</td><td><strong>0 pts</strong> (NO cumple → sin +10)</td></tr>
+  <tr><td>Reportes inválidos: 0 × (-3)</td><td><strong>0 pts</strong></td></tr>
+  <tr style="background-color:#DEEAF1"><td><strong>SCORE FINAL ESTIMADO</strong></td><td><strong>+35 pts</strong></td></tr>
+</table>
+
+<h3>4.4 Prioridad de corrección</h3>
+
+<table class="resumen">
+  <tr><th>Prioridad</th><th>Acción</th><th>Archivo</th></tr>
+  <tr><td><strong>P0 — Inmediato</strong></td><td>Fix fuga JDBC en mostrarUsuarios() → try-with-resources</td><td>BibliotecaView.java:169</td></tr>
+  <tr><td><strong>P0 — Inmediato</strong></td><td>Agregar PRAGMA foreign_keys = ON en conectar()</td><td>ConexionSQLite.java:12</td></tr>
+  <tr><td><strong>P0 — Inmediato</strong></td><td>Fix race condition → UPDATE atómico con AND disponibles > 0</td><td>BibliotecaController.java:86</td></tr>
+  <tr><td><strong>P0 — Inmediato</strong></td><td>Agregar conn.rollback() en bloques catch de transacciones</td><td>BibliotecaController.java:94,136</td></tr>
+  <tr><td><strong>P1 — Alta</strong></td><td>Agregar UNIQUE NOT NULL en isbn + validación en Controller</td><td>ConexionSQLite.java:29 / Controller:17</td></tr>
+  <tr><td><strong>P1 — Alta</strong></td><td>Implementar búsqueda por criterios (RF-04)</td><td>BibliotecaModel.java (nuevo)</td></tr>
+  <tr><td><strong>P1 — Alta</strong></td><td>Validar formato yyyy-MM-dd y lógica de fechas</td><td>BibliotecaController.java:53,99</td></tr>
+  <tr><td><strong>P1 — Alta</strong></td><td>Agregar DELETE FROM sqlite_sequence en limpiarBD()</td><td>BibliotecaControllerTest.java:19</td></tr>
+  <tr><td><strong>P2 — Media</strong></td><td>Cambiar isEmpty() por isBlank() en todas las validaciones</td><td>BibliotecaController.java:19</td></tr>
+  <tr><td><strong>P2 — Media</strong></td><td>Mover SQL de Vista a Model / mostrarLibros() retornar datos</td><td>BibliotecaView.java, Controller.java</td></tr>
+  <tr><td><strong>P2 — Media</strong></td><td>Agregar Maven/Gradle con sqlite-jdbc versión fija</td><td>pom.xml (nuevo)</td></tr>
+  <tr><td><strong>P3 — Baja</strong></td><td>Mostrar estado Disponible/No disponible en toString()</td><td>Libro.java:77</td></tr>
+</table>
+
+<hr class="divider">
+<p class="nota" style="text-align:center">
+  Informe generado como parte de la auditoría técnica del proyecto de Testing e Implantación de Sistemas.<br>
+  Referencia: GrupoD_Biblioteca.pdf · BibliotecaAuditTest.java (20 casos de prueba)
+</p>
+
+</body>
+</html>
